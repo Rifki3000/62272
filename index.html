@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Antara Bodoh &amp; Populer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&amp;family=Playfair+Display:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0a12;
+      --bg-surface: #1a1a2e;
+      --text-primary: #e8e8f0;
+      --accent-pink: #ff6b9d;
+      --accent-blue: #4a9fff;
+    }
+    
+    * { box-sizing: border-box; }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+    
+    .game-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Rain Effect */
+    .rain-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+    
+    .rain-drop {
+      position: absolute;
+      width: 2px;
+      height: 20px;
+      background: linear-gradient(transparent, rgba(174, 194, 224, 0.5));
+      animation: rain-fall linear infinite;
+    }
+    
+    @keyframes rain-fall {
+      0% { transform: translateY(-100px); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(100%); opacity: 0; }
+    }
+    
+    /* Background Scenes */
+    .scene-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      transition: opacity 1s ease;
+    }
+    
+    .bg-classroom {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #1a1a2e 100%);
+    }
+    
+    .bg-classroom::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        repeating-linear-gradient(90deg, transparent, transparent 100px, rgba(255,255,255,0.02) 100px, rgba(255,255,255,0.02) 101px),
+        repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,0.02) 60px, rgba(255,255,255,0.02) 61px);
+    }
+    
+    .bg-rooftop {
+      background: linear-gradient(180deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    }
+    
+    .bg-rooftop::before {
+      content: '';
+      position: absolute;
+      top: 10%;
+      right: 15%;
+      width: 80px;
+      height: 80px;
+      background: radial-gradient(circle, #fff8dc 0%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(5px);
+    }
+    
+    .bg-hallway {
+      background: linear-gradient(90deg, #1a1a2e 0%, #2d2d44 50%, #1a1a2e 100%);
+    }
+    
+    .bg-library {
+      background: linear-gradient(135deg, #2c1810 0%, #1a1a2e 50%, #2c1810 100%);
+    }
+    
+    .bg-field {
+      background: linear-gradient(180deg, #1a1a2e 0%, #0d3320 70%, #0a2818 100%);
+    }
+    
+    .bg-night-rain {
+      background: linear-gradient(180deg, #0a0a12 0%, #1a1a2e 50%, #0f0f1a 100%);
+    }
+    
+    /* Character Sprites */
+    .character-container {
+      position: absolute;
+      bottom: 25%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 10;
+      transition: all 0.5s ease;
+    }
+    
+    .character-left {
+      left: 5%;
+    }
+    
+    .character-right {
+      right: 5%;
+    }
+    
+    .character-center {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    
+    .character {
+      position: relative;
+      animation: idle 3s ease-in-out infinite;
+    }
+    
+    @keyframes idle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    
+    .character-body {
+      position: relative;
+    }
+    
+    /* Character SVG Styles */
+    .char-maulana {
+      width: 150px;
+      height: 280px;
+    }
+    
+    .char-sinta {
+      width: 140px;
+      height: 270px;
+    }
+    
+    @media (min-width: 768px) {
+      .char-maulana {
+        width: 200px;
+        height: 380px;
+      }
+      .char-sinta {
+        width: 180px;
+        height: 360px;
+      }
+    }
+    
+    /* Eyes Blink Animation */
+    .eye {
+      animation: blink 4s infinite;
+    }
+    
+    @keyframes blink {
+      0%, 45%, 55%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.1); }
+    }
+    
+    /* Dialog Box */
+    .dialog-box {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(180deg, rgba(10,10,18,0.95) 0%, rgba(26,26,46,0.98) 100%);
+      border-top: 3px solid var(--accent-pink);
+      padding: 15px 20px 20px;
+      z-index: 20;
+      min-height: 25%;
+    }
+    
+    @media (min-width: 768px) {
+      .dialog-box {
+        padding: 20px 40px 30px;
+      }
+    }
+    
+    .speaker-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent-pink);
+      margin-bottom: 8px;
+      text-shadow: 0 0 10px rgba(255,107,157,0.5);
+    }
+    
+    @media (min-width: 768px) {
+      .speaker-name {
+        font-size: 1.2rem;
+      }
+    }
+    
+    .dialog-text {
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--text-primary);
+      min-height: 60px;
+    }
+    
+    @media (min-width: 768px) {
+      .dialog-text {
+        font-size: 1.1rem;
+        min-height: 80px;
+      }
+    }
+    
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.2em;
+      background: var(--accent-pink);
+      animation: cursor-blink 0.8s infinite;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+    }
+    
+    @keyframes cursor-blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+    
+    /* Choice Buttons */
+    .choices-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 90%;
+      max-width: 500px;
+    }
+    
+    .choice-btn {
+      background: linear-gradient(135deg, rgba(26,26,46,0.95) 0%, rgba(40,40,70,0.95) 100%);
+      border: 2px solid var(--accent-pink);
+      color: var(--text-primary);
+      padding: 15px 25px;
+      font-size: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+    
+    .choice-btn:hover {
+      background: linear-gradient(135deg, var(--accent-pink) 0%, #ff4777 100%);
+      transform: scale(1.02);
+      box-shadow: 0 0 20px rgba(255,107,157,0.5);
+    }
+    
+    /* Menu Screens */
+    .menu-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      background: linear-gradient(135deg, #0a0a12 0%, #1a1a2e 50%, #0f0f1a 100%);
+    }
+    
+    .menu-hidden {
+      display: none;
+    }
+    
+    .title-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--accent-pink) 0%, #ff4777 50%, var(--accent-blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      animation: title-glow 3s ease-in-out infinite;
+    }
+    
+    @media (min-width: 768px) {
+      .title-text {
+        font-size: 3.5rem;
+      }
+    }
+    
+    @keyframes title-glow {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(255,107,157,0.5)); }
+      50% { filter: drop-shadow(0 0 20px rgba(255,107,157,0.8)); }
+    }
+    
+    .subtitle {
+      font-size: 0.9rem;
+      color: rgba(232,232,240,0.7);
+      margin-bottom: 40px;
+      text-align: center;
+    }
+    
+    @media (min-width: 768px) {
+      .subtitle {
+        font-size: 1.1rem;
+      }
+    }
+    
+    .menu-btn {
+      background: linear-gradient(135deg, rgba(26,26,46,0.9) 0%, rgba(40,40,70,0.9) 100%);
+      border: 2px solid var(--accent-pink);
+      color: var(--text-primary);
+      padding: 12px 40px;
+      font-size: 1rem;
+      border-radius: 25px;
+      cursor: pointer;
+      margin: 8px 0;
+      transition: all 0.3s ease;
+      min-width: 200px;
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+    
+    .menu-btn:hover {
+      background: linear-gradient(135deg, var(--accent-pink) 0%, #ff4777 100%);
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(255,107,157,0.6);
+    }
+    
+    /* Fade Transitions */
+    .fade-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+    }
+    
+    .fade-active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    
+    /* Continue Indicator */
+    .continue-indicator {
+      position: absolute;
+      bottom: 10px;
+      right: 20px;
+      font-size: 0.8rem;
+      color: rgba(255,107,157,0.8);
+      animation: bounce 1s infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    
+    /* Save/Load Menu */
+    .save-menu {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 30;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 90%;
+    }
+    
+    .save-btn {
+      background: rgba(26,26,46,0.9);
+      border: 1px solid var(--accent-blue);
+      color: var(--text-primary);
+      padding: 8px 12px;
+      font-size: 0.75rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Noto Sans JP', sans-serif;
+      white-space: nowrap;
+    }
+    
+    .save-btn:hover {
+      background: var(--accent-blue);
+      transform: scale(1.05);
+    }
+    
+    /* Notification Toast */
+    .toast {
+      position: fixed;
+      bottom: 30%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(26,26,46,0.95);
+      border: 2px solid var(--accent-pink);
+      color: var(--text-primary);
+      padding: 15px 30px;
+      border-radius: 10px;
+      z-index: 200;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    
+    .toast-show {
+      opacity: 1;
+    }
+    
+    /* Chapter Title */
+    .chapter-title {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 45;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+    
+    .chapter-title.show {
+      opacity: 1;
+    }
+    
+    .chapter-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--accent-blue);
+      letter-spacing: 5px;
+      margin-bottom: 10px;
+    }
+    
+    .chapter-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: var(--text-primary);
+      text-shadow: 0 0 20px rgba(255,107,157,0.5);
+    }
+    
+    @media (min-width: 768px) {
+      .chapter-number {
+        font-size: 1.2rem;
+      }
+      .chapter-name {
+        font-size: 2.5rem;
+      }
+    }
+    
+    /* Emotion Indicators */
+    .emotion-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    
+    .emotion-sad {
+      background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,50,0.3) 100%);
+    }
+    
+    .emotion-romantic {
+      background: radial-gradient(ellipse at center, rgba(255,107,157,0.1) 0%, transparent 70%);
+    }
+    
+    .emotion-tense {
+      background: radial-gradient(ellipse at center, transparent 0%, rgba(50,0,0,0.3) 100%);
+    }
+    
+    /* Stars for rooftop */
+    .stars {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60%;
+      pointer-events: none;
+    }
+    
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle 2s infinite;
+    }
+    
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+    
+    /* Character expressions */
+    .expression-sad .mouth {
+      transform: scaleY(-1) translateY(-5px);
+    }
+    
+    .expression-happy .mouth {
+      transform: scaleY(1.2);
+    }
+    
+    .expression-angry .eyebrows {
+      transform: rotate(-15deg);
+    }
+    
+    /* Ending screens */
+    .ending-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 2s ease;
+      pointer-events: none;
+    }
+    
+    .ending-screen.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+    
+    .ending-good {
+      background: linear-gradient(135deg, #1a0a1e 0%, #2d1a35 50%, #1a1a2e 100%);
+    }
+    
+    .ending-sad {
+      background: linear-gradient(135deg, #0a0a12 0%, #1a1a2e 50%, #0a0a12 100%);
+    }
+    
+    .ending-secret {
+      background: linear-gradient(135deg, #1a1a0a 0%, #2e2e1a 50%, #1a1a2e 100%);
+    }
+    
+    .ending-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    @media (min-width: 768px) {
+      .ending-title {
+        font-size: 4rem;
+      }
+    }
+    
+    .ending-good .ending-title {
+      background: linear-gradient(135deg, #ff6b9d 0%, #ffb6c1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .ending-sad .ending-title {
+      color: #6a6a8a;
+    }
+    
+    .ending-secret .ending-title {
+      background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .ending-text {
+      font-size: 1rem;
+      text-align: center;
+      max-width: 600px;
+      padding: 0 20px;
+      line-height: 2;
+      margin-bottom: 40px;
+    }
+    
+    @media (min-width: 768px) {
+      .ending-text {
+        font-size: 1.2rem;
+      }
+    }
+    
+    /* Progress bar */
+    .progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-pink), var(--accent-blue));
+      z-index: 35;
+      transition: width 0.3s ease;
+    }
+    
+    /* Sakura petals */
+    .sakura {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      z-index: 6;
+    }
+    
+    .sakura::before {
+      content: '🌸';
+      font-size: 15px;
+      animation: sakura-fall linear infinite;
+    }
+    
+    @keyframes sakura-fall {
+      0% {
+        transform: translateY(-50px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100%) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="game" class="game-container">
+   <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+   <div id="mainMenu" class="menu-screen">
+    <div class="title-text" id="gameTitle">
+     Antara Bodoh &amp; Populer
+    </div>
+    <p class="subtitle">SMA Negeri 1 • Visual Novel</p><button class="menu-btn" onclick="startNewGame()">🎮 Mulai Baru</button> <button class="menu-btn" onclick="loadGame()">📁 Lanjutkan</button> <button class="menu-btn" onclick="showCredits()">ℹ️ Tentang</button>
+    <p style="margin-top: 40px; font-size: 0.75rem; color: rgba(255,255,255,0.4);">Klik layar atau tekan Space untuk lanjut</p>
+   </div>
+   <div id="creditsScreen" class="menu-screen menu-hidden">
+    <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 30px; color: var(--accent-pink);">Tentang Game</h2>
+    <p style="text-align: center; max-width: 500px; line-height: 2; margin-bottom: 30px;"><strong>Antara Bodoh &amp; Populer</strong><br><br>
+     Sebuah visual novel tentang cinta, perjuangan, dan keberanian untuk menjadi diri sendiri.<br><br><span style="color: var(--accent-pink);">♥</span> Tokoh Utama: Maulana Rifki &amp; Sinta Yametehh<br><span style="color: var(--accent-blue);">★</span> Setting: SMA Negeri 1<br><br>
+     Genre: Romance, Drama Sekolah, Slow Burn</p><button class="menu-btn" onclick="hideCredits()">← Kembali</button>
+   </div>
+   <div id="gameScreen" style="display: none; width: 100%; height: 100%;">
+    <div id="sceneBg" class="scene-bg bg-classroom"></div>
+    <div id="starsContainer" class="stars" style="display: none;"></div>
+    <div id="rainContainer" class="rain-container" style="display: none;"></div>
+    <div id="sakuraContainer" style="display: none;"></div>
+    <div id="emotionOverlay" class="emotion-overlay"></div>
+    <div id="chapterTitle" class="chapter-title">
+     <div class="chapter-number">
+      CHAPTER 1
+     </div>
+     <div class="chapter-name">
+      Pertemuan Pertama
+     </div>
+    </div>
+    <div id="charLeft" class="character-container character-left" style="display: none;">
+     <div class="character" id="maulanaChar">
+      <svg class="char-maulana" viewbox="0 0 200 380"><rect x="60" y="150" width="80" height="120" rx="10" fill="#2a2a40" /> <path d="M75 150 L100 180 L125 150" fill="#f5f5f5" stroke="#ddd" stroke-width="1" /> <path d="M95 155 L100 230 L105 155" fill="#cc3333" /> <rect x="40" y="160" width="25" height="80" rx="8" fill="#2a2a40" /> <rect x="135" y="160" width="25" height="80" rx="8" fill="#2a2a40" /> <ellipse cx="52" cy="245" rx="12" ry="15" fill="#f5d0c5" /> <ellipse cx="148" cy="245" rx="12" ry="15" fill="#f5d0c5" /> <rect x="65" y="265" width="30" height="100" rx="5" fill="#1a1a30" /> <rect x="105" y="265" width="30" height="100" rx="5" fill="#1a1a30" /> <ellipse cx="80" cy="370" rx="18" ry="10" fill="#111" /> <ellipse cx="120" cy="370" rx="18" ry="10" fill="#111" /> <ellipse cx="100" cy="90" rx="50" ry="55" fill="#f5d0c5" /> <ellipse cx="100" cy="55" rx="52" ry="35" fill="#1a1a1a" /> <path d="M50 70 Q60 90 55 110" fill="#1a1a1a" /> <path d="M150 70 Q140 90 145 110" fill="#1a1a1a" /> <path d="M70 40 Q75 20 85 35" stroke="#1a1a1a" stroke-width="8" fill="none" /> <path d="M110 30 Q120 15 125 38" stroke="#1a1a1a" stroke-width="6" fill="none" /> <g class="eye">
+        <ellipse cx="80" cy="90" rx="10" ry="12" fill="#fff" />
+        <ellipse cx="80" cy="92" rx="6" ry="8" fill="#3a3a3a" />
+        <ellipse cx="82" cy="88" rx="2" ry="2" fill="#fff" />
+       </g> <g class="eye">
+        <ellipse cx="120" cy="90" rx="10" ry="12" fill="#fff" />
+        <ellipse cx="120" cy="92" rx="6" ry="8" fill="#3a3a3a" />
+        <ellipse cx="122" cy="88" rx="2" ry="2" fill="#fff" />
+       </g> <path class="eyebrows" d="M68 75 Q80 70 92 75" stroke="#1a1a1a" stroke-width="3" fill="none" /> <path class="eyebrows" d="M108 75 Q120 70 132 75" stroke="#1a1a1a" stroke-width="3" fill="none" /> <path d="M100 95 L100 108 L95 112" stroke="#d4a89a" stroke-width="2" fill="none" /> <path class="mouth" d="M90 125 Q100 130 110 125" stroke="#c47a7a" stroke-width="2" fill="none" id="maulanaMouth" />
+      </svg>
+     </div>
+    </div>
+    <audio id="bgMusic" loop>
+     <source src="dark.mp3" type="audio/mpeg">
+    </audio>
+    <div id="charRight" class="character-container character-right" style="display: none;">
+     <div class="character" id="sintaChar">
+      <svg class="char-sinta" viewbox="0 0 180 360"><rect x="50" y="140" width="80" height="100" rx="10" fill="#f5f5f5" /> <path d="M50 140 L90 180 L130 140" fill="#2a4a8a" stroke="#1a3a6a" stroke-width="2" /> <path d="M85 155 L90 175 L95 155" fill="#cc3333" /> <ellipse cx="90" cy="152" rx="8" ry="5" fill="#cc3333" /> <path d="M45 235 L55 320 L125 320 L135 235" fill="#2a3a5a" /> <path d="M55 235 L60 320" stroke="#1a2a4a" stroke-width="1" /> <path d="M75 235 L78 320" stroke="#1a2a4a" stroke-width="1" /> <path d="M95 235 L95 320" stroke="#1a2a4a" stroke-width="1" /> <path d="M115 235 L112 320" stroke="#1a2a4a" stroke-width="1" /> <rect x="30" y="150" width="22" height="70" rx="8" fill="#f5f5f5" /> <rect x="128" y="150" width="22" height="70" rx="8" fill="#f5f5f5" /> <ellipse cx="41" cy="225" rx="10" ry="12" fill="#f8e0d8" /> <ellipse cx="139" cy="225" rx="10" ry="12" fill="#f8e0d8" /> <rect x="60" y="315" width="15" height="35" fill="#f8e0d8" /> <rect x="105" y="315" width="15" height="35" fill="#f8e0d8" /> <rect x="58" y="330" width="19" height="20" fill="#f5f5f5" /> <rect x="103" y="330" width="19" height="20" fill="#f5f5f5" /> <ellipse cx="67" cy="355" rx="15" ry="8" fill="#3a2a2a" /> <ellipse cx="113" cy="355" rx="15" ry="8" fill="#3a2a2a" /> <ellipse cx="90" cy="85" rx="45" ry="50" fill="#f8e0d8" /> <ellipse cx="90" cy="55" rx="50" ry="35" fill="#1a1a2a" /> <path d="M40 55 Q30 100 35 180" fill="#1a1a2a" /> <path d="M140 55 Q150 100 145 180" fill="#1a1a2a" /> <path d="M35 100 Q25 140 30 190" fill="#1a1a2a" /> <path d="M145 100 Q155 140 150 190" fill="#1a1a2a" /> <path d="M60 45 Q70 35 80 45" stroke="#3a3a5a" stroke-width="3" fill="none" opacity="0.5" /> <g class="eye">
+        <ellipse cx="72" cy="85" rx="12" ry="15" fill="#fff" />
+        <ellipse cx="74" cy="88" rx="8" ry="10" fill="#4a3a8a" />
+        <ellipse cx="72" cy="85" rx="5" ry="6" fill="#2a1a5a" />
+        <ellipse cx="76" cy="82" rx="3" ry="3" fill="#fff" />
+        <ellipse cx="70" cy="90" rx="2" ry="2" fill="#fff" opacity="0.5" />
+       </g> <g class="eye">
+        <ellipse cx="108" cy="85" rx="12" ry="15" fill="#fff" />
+        <ellipse cx="106" cy="88" rx="8" ry="10" fill="#4a3a8a" />
+        <ellipse cx="108" cy="85" rx="5" ry="6" fill="#2a1a5a" />
+        <ellipse cx="104" cy="82" rx="3" ry="3" fill="#fff" />
+        <ellipse cx="110" cy="90" rx="2" ry="2" fill="#fff" opacity="0.5" />
+       </g> <path d="M58 78 L55 72" stroke="#1a1a2a" stroke-width="1.5" /> <path d="M62 75 L60 68" stroke="#1a1a2a" stroke-width="1.5" /> <path d="M118 75 L120 68" stroke="#1a1a2a" stroke-width="1.5" /> <path d="M122 78 L125 72" stroke="#1a1a2a" stroke-width="1.5" /> <path class="eyebrows" d="M60 68 Q72 63 84 68" stroke="#1a1a2a" stroke-width="2" fill="none" /> <path class="eyebrows" d="M96 68 Q108 63 120 68" stroke="#1a1a2a" stroke-width="2" fill="none" /> <path d="M90 90 L90 100 L86 104" stroke="#e0c0b8" stroke-width="1.5" fill="none" /> <path class="mouth" d="M82 115 Q90 120 98 115" stroke="#d88888" stroke-width="2" fill="none" id="sintaMouth" /> <ellipse cx="60" cy="100" rx="8" ry="4" fill="#ffb0b0" opacity="0.5" /> <ellipse cx="120" cy="100" rx="8" ry="4" fill="#ffb0b0" opacity="0.5" />
+      </svg>
+     </div>
+    </div>
+    <div class="save-menu" id="saveMenu"><button class="save-btn" id="musicBtn" onclick="toggleMusic()">🔊 Musik</button> <button class="save-btn" onclick="saveGame()">💾 Save</button> <button class="save-btn" onclick="loadGame()">📂 Load</button> <button class="save-btn" onclick="backToMenu()">🏠 Menu</button>
+    </div>
+    <div id="dialogBox" class="dialog-box">
+     <div id="speakerName" class="speaker-name"></div>
+     <div id="dialogText" class="dialog-text"></div>
+     <div class="continue-indicator">
+      ▼ Klik untuk lanjut
+     </div>
+    </div>
+    <div id="choicesContainer" class="choices-container" style="display: none;"></div>
+   </div>
+   <div id="fadeOverlay" class="fade-overlay"></div>
+   <div id="goodEnding" class="ending-screen ending-good">
+    <div class="ending-title">
+     💕 GOOD ENDING 💕
+    </div>
+    <div class="ending-text">
+     "Bersama Selamanya"<br><br>
+     Di hari kelulusan itu, Maulana dan Sinta berjalan bersama meninggalkan gerbang SMA Negeri 1. Tangan mereka bertautan erat, sebuah janji tanpa kata yang akan mereka jaga selamanya.<br><br>
+     Maulana yang dulu dianggap bodoh, kini berdiri tegak dengan kepercayaan diri yang tumbuh dari cinta yang tulus. Dan Sinta, gadis paling populer di sekolah, menemukan kebahagiaan sejati di sisi pemuda yang paling memahami hatinya.<br><br><span style="color: var(--accent-pink);">✿ Terima kasih sudah bermain ✿</span>
+    </div><button class="menu-btn" onclick="backToMenu()">🏠 Kembali ke Menu</button>
+   </div>
+   <div id="sadEnding" class="ending-screen ending-sad">
+    <div class="ending-title">
+     💔 SAD ENDING 💔
+    </div>
+    <div class="ending-text">
+     "Kenangan yang Tertinggal"<br><br>
+     Maulana menatap gerbang sekolah untuk terakhir kalinya. Sinta telah pergi, memilih jalan yang berbeda. Mungkin memang mereka tidak ditakdirkan bersama...<br><br>
+     Tapi kenangan di rooftop itu, tawa mereka di perpustakaan, semua akan selalu ia simpan dalam hati. Karena cinta pertama, meski berakhir sedih, tetaplah cinta yang paling murni.<br><br><span style="color: #6a6a8a;">☁ Terima kasih sudah bermain ☁</span>
+    </div><button class="menu-btn" onclick="backToMenu()">🏠 Kembali ke Menu</button>
+   </div>
+   <div id="secretEnding" class="ending-screen ending-secret">
+    <div class="ending-title">
+     ⭐ SECRET ENDING ⭐
+    </div>
+    <div class="ending-text">
+     "Lebih dari Sekedar Cinta"<br><br>
+     Lima tahun kemudian...<br><br>
+     Maulana, kini seorang desainer grafis sukses, berdiri di altar menunggu mempelainya. Ketika Sinta berjalan mendekat dengan gaun putihnya, ia tersenyum mengingat perjalanan panjang mereka.<br><br>
+     Dari siswa bodoh yang diremehkan, hingga menjadi pria yang pantas berdiri di sisinya. Cinta sejati memang tidak mengenal status atau kepintaran - hanya ketulusan hati.<br><br><span style="color: #ffd700;">★ Selamat! Kamu mendapat Secret Ending! ★</span>
+    </div><button class="menu-btn" onclick="backToMenu()">🏠 Kembali ke Menu</button>
+   </div>
+   <div id="toast" class="toast">
+    Game tersimpan!
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      game_title: "Antara Bodoh & Populer"
+    };
+    
+    let config = { ...defaultConfig };
+    
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          document.getElementById('gameTitle').textContent = config.game_title || defaultConfig.game_title;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["game_title", config.game_title || defaultConfig.game_title]
+        ])
+      });
+    }
+    
+    let gameState = {
+      currentScene: 0,
+      chapter: 1,
+      affection: 0,
+      confidence: 0,
+      choices: [],
+      isTyping: false,
+      typingTimeout: null
+    };
+    
+    const story = [
+      { type: "chapter", chapter: 1, title: "Pertemuan Pertama" },
+      { type: "scene", bg: "classroom", rain: false, emotion: null },
+      { speaker: "Narasi", text: "Pagi hari di SMA Negeri 1. Matahari bersinar cerah, namun bagi Maulana Rifki, siswa kelas 11 DKV, setiap hari terasa sama saja...", chars: { left: "maulana", right: null } },
+      { speaker: "Narasi", text: "Sebagai siswa yang selalu di peringkat bawah, Maulana sudah terbiasa dengan tatapan meremehkan dari teman-temannya. Ia lebih memilih diam dan menyendiri daripada berbicara.", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "(Dalam hati) Hari ini juga... sepertinya akan sama saja. Datang, duduk di belakang, dan menunggu bel pulang.", chars: { left: "maulana", right: null }, expression: { maulana: "sad" } },
+      { speaker: "Teman Sekelas", text: "Heh, lihat si bodoh itu. Mau sampai kapan dia di kelas DKV? Nilai desainnya aja jelek!", chars: { left: "maulana", right: null } },
+      { speaker: "Teman Sekelas 2", text: "Ahaha! Mungkin dia masuk DKV karena nggak bisa masuk jurusan lain!", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "...", chars: { left: "maulana", right: null }, expression: { maulana: "sad" } },
+      { speaker: "Narasi", text: "Maulana hanya menunduk, menelan semua hinaan itu dalam diam. Sudah bertahun-tahun ia menjadi bahan ejekan...", chars: { left: "maulana", right: null } },
+      { type: "scene", bg: "hallway", rain: false, emotion: null },
+      { speaker: "Narasi", text: "Saat istirahat, Maulana berjalan di koridor sendirian. Tiba-tiba...", chars: { left: "maulana", right: null } },
+      { speaker: "???", text: "Awas!", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "BRUK! Maulana menabrak seseorang. Buku-buku berserakan di lantai.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "M-maaf! Aku tidak melihat... Aku akan membereskan—", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Maulana mendongak dan membeku. Di hadapannya berdiri gadis paling cantik yang pernah ia lihat. Rambut hitam panjangnya berkilau, mata ungunya memancarkan keanggunan yang tak terjangkau.", chars: { left: "maulana", right: "sinta" }, emotion: "romantic" },
+      { speaker: "Narasi", text: "Sinta Yametehh. Siswi kelas 12 IPA. Sang primadona SMA Negeri 1.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "...Kalau jalan lihat depan.", chars: { left: "maulana", right: "sinta" }, expression: { sinta: "neutral" } },
+      { speaker: "Maulana", text: "I-iya, maaf Kak... Ini bukunya...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Hmm... Kamu... anak DKV ya? Yang sering sendirian itu?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "(Kaget) K-Kakak tahu aku?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Aku sering lihat kamu duduk sendirian di kantin. Dan di perpustakaan juga.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "(Dalam hati) Dia... memperhatikanku?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "...Terima kasih sudah membantu mengambil bukuku.", chars: { left: "maulana", right: "sinta" }, expression: { sinta: "neutral" } },
+      { speaker: "Narasi", text: "Sinta mengambil bukunya dan pergi tanpa menoleh lagi. Tapi Maulana masih terpaku di tempat, jantungnya berdebar kencang.", chars: { left: "maulana", right: null }, emotion: "romantic" },
+      { speaker: "Maulana", text: "(Dalam hati) Dia... berbeda dari yang orang-orang bilang. Dia tidak memandangku dengan jijik seperti yang lain...", chars: { left: "maulana", right: null } },
+      
+      { type: "chapter", chapter: 2, title: "Pertemuan di Perpustakaan" },
+      { type: "scene", bg: "library", rain: false, emotion: null },
+      { speaker: "Narasi", text: "Beberapa hari kemudian. Perpustakaan sekolah, tempat favorit Maulana untuk menghindar dari dunia.", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "(Membaca buku desain) Hmm... Teori warna ini susah juga...", chars: { left: "maulana", right: null } },
+      { speaker: "???", text: "Boleh aku duduk di sini?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "!!! K-Kak Sinta?!", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Sssst... Ini perpustakaan.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "(Berbisik) M-maaf... Silakan duduk, Kak...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Sinta duduk di seberang Maulana. Ia membuka buku fisikanya dan mulai belajar. Maulana tidak bisa berkonsentrasi sama sekali.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "(Dalam hati) Kenapa dia duduk di sini?! Kan banyak meja kosong! Jantungku mau copot!", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "...Kamu sedang belajar apa?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Eh? Oh, ini... teori warna untuk desain. Tapi aku tidak terlalu mengerti...", chars: { left: "maulana", right: "sinta" }, expression: { maulana: "sad" } },
+      { speaker: "Sinta", text: "Hmm... Boleh aku lihat?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Sinta mengambil buku Maulana dan membacanya sekilas.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Ini sebenarnya tidak terlalu berbeda dengan fisika optik. Lihat, spektrum warna ini sama dengan yang kita pelajari di bab cahaya.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "B-benarkah? Aku tidak pernah memikirkannya seperti itu...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Mau aku jelaskan?", chars: { left: "maulana", right: "sinta" } },
+      { type: "choice", question: "Bagaimana Maulana merespons?", choices: [
+        { text: "Terima dengan senang hati", effect: { affection: 2, confidence: 1 } },
+        { text: "Menolak karena malu", effect: { affection: -1, confidence: -1 } },
+        { text: "Terima dengan canggung", effect: { affection: 1, confidence: 0 } }
+      ] },
+      { speaker: "Maulana", text: "B-boleh... Kalau Kakak tidak keberatan...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Selama satu jam berikutnya, Sinta menjelaskan konsep warna dengan sabar. Maulana takjub - dia baru pertama kali menemukan seseorang yang mau mengajarinya dengan tulus.", chars: { left: "maulana", right: "sinta" }, emotion: "romantic" },
+      { speaker: "Sinta", text: "Kamu sebenarnya tidak bodoh. Kamu hanya perlu cara belajar yang berbeda.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "...Eh?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Cara kamu menghubungkan konsep-konsep... Kamu punya cara berpikir yang unik. Itu bukan kelemahan.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "(Dalam hati) Tidak ada yang pernah berkata seperti itu padaku...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Terima kasih, Kak Sinta... Ini pertama kalinya ada yang mau mengajariku dengan sabar.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "...Sama-sama.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Untuk sekejap, Maulana melihat senyum tipis di bibir Sinta. Hatinya bergetar.", chars: { left: "maulana", right: "sinta" }, emotion: "romantic" },
+      
+      { type: "chapter", chapter: 3, title: "Gosip dan Tekanan" },
+      { type: "scene", bg: "classroom", rain: false, emotion: "tense" },
+      { speaker: "Narasi", text: "Seminggu berlalu. Maulana dan Sinta mulai sering bertemu di perpustakaan. Tentu saja, hal ini tidak luput dari perhatian siswa lain...", chars: { left: "maulana", right: null } },
+      { speaker: "Teman Sekelas", text: "Eh, dengar tidak? Katanya si bodoh itu dekat dengan Kak Sinta!", chars: { left: "maulana", right: null } },
+      { speaker: "Teman Sekelas 2", text: "Hah?! Sinta yang itu? Yang paling cantik di sekolah? Nggak mungkin lah!", chars: { left: "maulana", right: null } },
+      { speaker: "Teman Sekelas", text: "Serius! Aku lihat mereka berdua di perpustakaan kemarin. Si Sinta kayaknya lagi ngajarin dia.", chars: { left: "maulana", right: null } },
+      { speaker: "Teman Sekelas 2", text: "Kasihan Kak Sinta... Harus berurusan sama orang kayak gitu. Pasti cuma kasihan doang.", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "(Dalam hati) Mereka benar... Kenapa Kak Sinta mau dekat dengan orang sepertiku? Pasti cuma kasihan...", chars: { left: "maulana", right: null }, expression: { maulana: "sad" } },
+      { type: "scene", bg: "hallway", rain: false, emotion: "tense" },
+      { speaker: "Narasi", text: "Di koridor, Maulana berpapasan dengan sekelompok siswa kelas 12. Mereka adalah penggemar berat Sinta.", chars: { left: "maulana", right: null } },
+      { speaker: "Raka", text: "Heh, kamu yang namanya Maulana kan? Anak bodoh dari kelas DKV?", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "...Ya?", chars: { left: "maulana", right: null } },
+      { speaker: "Raka", text: "Jauhi Sinta. Kamu nggak pantas dekat-dekat sama dia.", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "Aku tidak—", chars: { left: "maulana", right: null } },
+      { speaker: "Raka", text: "Dengar ya, orang bodoh sepertimu cuma akan mempermalukan Sinta. Dia itu primadona sekolah, calon dokter, ranking 1 paralel!", chars: { left: "maulana", right: null } },
+      { speaker: "Raka", text: "Sedangkan kamu? Cuma anak DKV yang nilainya pas-pasan. Tahu diri sedikit!", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "...", chars: { left: "maulana", right: null }, expression: { maulana: "sad" } },
+      { speaker: "Narasi", text: "Kata-kata itu menusuk tepat di hati Maulana. Ia tahu semua itu benar. Ia memang tidak pantas...", chars: { left: "maulana", right: null } },
+      { type: "choice", question: "Bagaimana Maulana bereaksi?", choices: [
+        { text: "Diam dan pergi", effect: { affection: 0, confidence: -2 } },
+        { text: "Membela diri dengan tenang", effect: { affection: 2, confidence: 3 } },
+        { text: "Marah tapi tidak bisa berkata-kata", effect: { affection: 1, confidence: 0 } }
+      ] },
+      
+      { type: "chapter", chapter: 4, title: "Hujan dan Pengakuan" },
+      { type: "scene", bg: "night-rain", rain: true, emotion: "sad" },
+      { speaker: "Narasi", text: "Sore hari. Hujan deras mengguyur kota. Maulana berdiri di depan gerbang sekolah, sendirian.", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "(Dalam hati) Aku tidak bawa payung... Dan bis sudah lewat. Hah...", chars: { left: "maulana", right: null }, expression: { maulana: "sad" } },
+      { speaker: "Maulana", text: "(Dalam hati) Mungkin ini karma... Karena aku terlalu berani mendekati Kak Sinta.", chars: { left: "maulana", right: null } },
+      { speaker: "???", text: "Kenapa masih di sini?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "K-Kak Sinta?! Kakak belum pulang?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Ada rapat OSIS. Baru selesai. Kamu tidak bawa payung?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Tidak... Aku menunggu hujan reda.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Hujan ini tidak akan reda sampai malam. Aku antar kamu pulang.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Eh?! T-tidak usah, Kak! Nanti merepotkan!", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Tidak merepotkan. Ayo.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Sinta membuka payungnya dan berjalan mendekati Maulana. Di bawah payung yang sama, mereka berjalan menembus hujan.", chars: { left: "maulana", right: "sinta" }, emotion: "romantic" },
+      { speaker: "Maulana", text: "(Dalam hati) Ini... nyata? Aku sedang berbagi payung dengan Kak Sinta?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "...Aku dengar dari teman-teman.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Dengar apa, Kak?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Tentang Raka dan teman-temannya yang mengganggumu. Karena aku.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Oh... Itu... Bukan salah Kakak.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Apa yang mereka katakan?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "...Tidak penting.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Maulana. Katakan padaku.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Mereka bilang... Aku tidak pantas dekat dengan Kakak. Aku bodoh, aku cuma anak DKV yang nilainya jelek...", chars: { left: "maulana", right: "sinta" }, expression: { maulana: "sad" } },
+      { speaker: "Maulana", text: "Dan mereka benar, Kak. Aku memang bodoh. Aku tidak punya apa-apa yang bisa dibanggakan.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Sinta berhenti berjalan. Hujan terus turun di sekitar mereka.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Kamu tahu kenapa aku mendekatimu?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Kasihan...?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Bukan.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Karena kamu satu-satunya orang yang tidak memandangku sebagai 'Sinta si primadona' atau 'Sinta si ranking 1'.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Eh?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Semua orang hanya melihat prestasiku. Kecantikanku. Status sosialku. Tapi kamu... kamu melihatku sebagai manusia biasa.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Kamu tidak pernah berusaha menjilat atau memanfaatkanku. Kamu tulus.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Kak Sinta...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Dan soal 'bodoh'... Kamu tidak bodoh, Maulana. Kamu hanya belum menemukan cara yang tepat.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Nilai bukan segalanya. Hati yang tulus jauh lebih berharga daripada ranking manapun.", chars: { left: "maulana", right: "sinta" }, emotion: "romantic" },
+      { speaker: "Narasi", text: "Mata Maulana berkaca-kaca. Ini pertama kalinya ada orang yang menghargainya...", chars: { left: "maulana", right: "sinta" } },
+      { type: "choice", question: "Apa yang Maulana katakan?", choices: [
+        { text: "\"Terima kasih, Kak... Aku akan berusaha lebih baik.\"", effect: { affection: 3, confidence: 2 } },
+        { text: "\"Aku... sebenarnya suka Kakak.\"", effect: { affection: 4, confidence: 3 } },
+        { text: "Diam dan tersenyum", effect: { affection: 2, confidence: 1 } }
+      ] },
+      
+      { type: "chapter", chapter: 5, title: "Bayangan Masa Lalu" },
+      { type: "scene", bg: "field", rain: false, emotion: null },
+      { speaker: "Narasi", text: "Sebulan berlalu. Hubungan Maulana dan Sinta semakin dekat. Tapi badai baru akan datang...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Di lapangan sekolah saat jam istirahat...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "???", text: "Sinta?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "...Kevin?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Seorang pemuda tinggi dan tampan menghampiri mereka. Dari seragamnya, ia bukan siswa SMA Negeri 1.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Kevin", text: "Sudah lama tidak bertemu. Kamu masih secantik dulu.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Apa maumu?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Kevin", text: "Aku ingin bicara. Tentang kita.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "(Berbisik) Kak, siapa dia?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Kevin", text: "Oh, ada pengganggu ya? Kamu siapa? Pacarnya Sinta?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Aku—", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Kevin", text: "Hmph. Sinta, kamu turun level ya? Dulu kamu menolakku, sekarang kamu pilih... ini?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Kevin. Pergi.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Kevin", text: "Kita perlu bicara, Sinta. Aku tahu kamu masih menyimpan perasaan padaku.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Tidak ada yang perlu dibicarakan. Kita sudah selesai sejak setahun lalu.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Kevin", text: "Itu karena kesalahpahaman! Beri aku kesempatan—", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Kak Sinta bilang tidak mau. Tolong pergi.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Kevin", text: "Hah? Kamu berani bicara padaku? Tahu siapa aku? Keluargaku punya perusahaan—", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Aku tidak peduli keluargamu siapa. Yang aku tahu, Kak Sinta sudah bilang tidak.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Kevin terdiam. Tidak menyangka siswa biasa berani melawannya.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Kevin", text: "Sinta, kamu akan menyesal. Anak seperti dia... tidak ada masa depannya.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Masa depan adalah urusanku. Bukan urusanmu. Pergi, Kevin.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Kevin pergi dengan wajah masam. Maulana menatap Sinta dengan khawatir.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Kak... Dia siapa?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "...Mantanku. Dari SMP. Dia meninggalkanku karena ingin pacaran dengan anak orang kaya lain.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Sekarang dia menyesal dan ingin kembali. Tapi aku tidak mau.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Aku mengerti...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Maulana.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Ya, Kak?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Terima kasih... sudah membelaku tadi.", chars: { left: "maulana", right: "sinta" }, emotion: "romantic" },
+      { speaker: "Maulana", text: "(Tersenyum) Sama-sama, Kak.", chars: { left: "maulana", right: "sinta" } },
+      
+      { type: "chapter", chapter: 6, title: "Bintang-bintang di Atap" },
+      { type: "scene", bg: "rooftop", rain: false, emotion: "romantic", stars: true },
+      { speaker: "Narasi", text: "Malam hari setelah kegiatan festival sekolah. Maulana dan Sinta berada di rooftop sekolah, menatap bintang-bintang.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Indah ya...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Iya... Bintangnya banyak sekali malam ini.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Kamu tahu? Ini pertama kalinya aku ke rooftop dengan seseorang.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Benarkah? Kupikir Kakak sering ke sini...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Sendirian, iya. Tapi dengan orang lain... kamu yang pertama.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "(Dalam hati) Jantungku... berdebar sangat kencang...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Maulana...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Ya, Kak?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Aku akan lulus tahun ini.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "...Iya. Aku tahu.", chars: { left: "maulana", right: "sinta" }, expression: { maulana: "sad" } },
+      { speaker: "Sinta", text: "Setelah ini, aku akan kuliah kedokteran. Di luar kota.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Itu... hebat, Kak. Pasti Kakak akan jadi dokter yang baik.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Maulana, dengarkan aku.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Sinta menoleh dan menatap Maulana langsung di mata.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Jangan menyerah. Apapun yang orang bilang tentangmu, jangan pernah menyerah.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Kamu punya potensi yang belum kamu sadari. Aku percaya padamu.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Kak Sinta...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Dan satu lagi...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Sinta menggenggam tangan Maulana. Tangannya hangat.", chars: { left: "maulana", right: "sinta" }, emotion: "romantic" },
+      { speaker: "Sinta", text: "Aku... tidak ingin kehilanganmu. Meski aku pergi kuliah...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "(Jantung berdebar) K-Kak...?", chars: { left: "maulana", right: "sinta" } },
+      { type: "choice", question: "Ini momen penting! Apa yang akan Maulana katakan?", choices: [
+        { text: "\"Aku juga tidak mau kehilangan Kakak... Aku sayang Kakak.\"", effect: { affection: 5, confidence: 4 } },
+        { text: "\"Aku akan menunggu Kakak. Sampai kapanpun.\"", effect: { affection: 4, confidence: 3 } },
+        { text: "Memeluk Sinta tanpa kata-kata", effect: { affection: 5, confidence: 3 } }
+      ] },
+      
+      { type: "chapter", chapter: 7, title: "Ujian dan Perjuangan" },
+      { type: "scene", bg: "classroom", rain: false, emotion: null },
+      { speaker: "Narasi", text: "Tiga bulan menjelang kelulusan Sinta. Maulana mulai berubah...", chars: { left: "maulana", right: null } },
+      { speaker: "Narasi", text: "Ia tidak lagi duduk di belakang kelas. Ia mulai aktif bertanya. Ia belajar lebih giat dari sebelumnya.", chars: { left: "maulana", right: null } },
+      { speaker: "Guru", text: "Maulana? Kamu mau menjawab soal ini?", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "Baik, Pak.", chars: { left: "maulana", right: null } },
+      { speaker: "Narasi", text: "Maulana berdiri dan menjawab dengan percaya diri. Jawaban yang benar.", chars: { left: "maulana", right: null } },
+      { speaker: "Teman Sekelas", text: "(Berbisik) Eh, sejak kapan si bodoh itu bisa menjawab?", chars: { left: "maulana", right: null } },
+      { speaker: "Teman Sekelas 2", text: "(Berbisik) Aneh... Dia berubah akhir-akhir ini.", chars: { left: "maulana", right: null } },
+      { speaker: "Guru", text: "Bagus sekali, Maulana! Perkembangan yang luar biasa!", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "(Dalam hati) Ini semua karena Kak Sinta... Dia percaya padaku. Aku tidak boleh mengecewakannya.", chars: { left: "maulana", right: null } },
+      { type: "scene", bg: "library", rain: false, emotion: null },
+      { speaker: "Narasi", text: "Setiap sore di perpustakaan, Maulana belajar dengan tekun. Kadang Sinta menemaninya, kadang ia sendiri.", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "(Membaca) Teori desain komunikasi visual... Psikologi warna... Tipografi...", chars: { left: "maulana", right: null } },
+      { speaker: "Narasi", text: "Maulana juga mulai membuat portfolio desainnya sendiri. Ia mengikuti kompetisi-kompetisi kecil.", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "(Dalam hati) Kalau aku mau bersama Kak Sinta... Aku harus menjadi seseorang yang layak berdiri di sampingnya.", chars: { left: "maulana", right: null } },
+      { type: "scene", bg: "hallway", rain: false, emotion: null },
+      { speaker: "Narasi", text: "Satu bulan kemudian, hasil ujian semester diumumkan...", chars: { left: "maulana", right: null } },
+      { speaker: "Teman Sekelas", text: "WOY! LIHAT! Nilai Maulana naik drastis!", chars: { left: "maulana", right: null } },
+      { speaker: "Teman Sekelas 2", text: "Hah?! Dari ranking 35 jadi ranking 15?! Gimana caranya?!", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "(Tersenyum kecil)", chars: { left: "maulana", right: null } },
+      { speaker: "Narasi", text: "Di kejauhan, Sinta melihat pengumuman itu. Senyum bangga terukir di bibirnya.", chars: { left: "maulana", right: "sinta" } },
+      
+      { type: "chapter", chapter: 8, title: "Perpisahan Sementara" },
+      { type: "scene", bg: "night-rain", rain: true, emotion: "sad" },
+      { speaker: "Narasi", text: "Seminggu sebelum ujian kelulusan Sinta. Hujan turun deras malam itu...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Maulana, aku perlu bicara.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Ada apa, Kak? Kenapa wajahmu seperti itu?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Aku... diterima di universitas favorit. Beasiswa penuh.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Selamat, Kak! Itu hebat sekali!", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Tapi... universitas itu di luar negeri. Jepang.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "...Oh.", chars: { left: "maulana", right: "sinta" }, expression: { maulana: "sad" } },
+      { speaker: "Sinta", text: "Aku harus berangkat dua minggu setelah kelulusan. Program persiapan bahasa.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Maulana, tatap aku.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Maulana mendongak. Matanya berkaca-kaca.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Aku tidak akan memintamu menunggu. Itu tidak adil untukmu.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Kak...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Lima tahun adalah waktu yang lama. Kamu masih muda. Kamu—", chars: { left: "maulana", right: "sinta" } },
+      { type: "choice", question: "Pilihan ini menentukan ending!", choices: [
+        { text: "\"Aku akan menunggu. Sampai kapanpun.\"", effect: { affection: 6, confidence: 5 }, flag: "wait" },
+        { text: "\"Mungkin kita memang harus berpisah...\"", effect: { affection: -3, confidence: -2 }, flag: "breakup" },
+        { text: "\"Aku akan menyusulmu. Aku akan kuliah di Jepang juga!\"", effect: { affection: 7, confidence: 6 }, flag: "follow" }
+      ] },
+      
+      { type: "chapter", chapter: 9, title: "Hari Kelulusan" },
+      { type: "scene", bg: "field", rain: false, emotion: "romantic", sakura: true },
+      { speaker: "Narasi", text: "Hari kelulusan tiba. Sakura bermekaran di sepanjang jalan menuju sekolah.", chars: { left: "maulana", right: null } },
+      { speaker: "Narasi", text: "Maulana berdiri di gerbang sekolah, mengenakan seragamnya untuk terakhir kalinya menemani Sinta.", chars: { left: "maulana", right: null } },
+      { speaker: "Maulana", text: "(Dalam hati) Setahun ini... seperti mimpi.", chars: { left: "maulana", right: null } },
+      { speaker: "???", text: "Maulana.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Sinta berjalan mendekat. Ia mengenakan seragam kelulusan dengan toga dan selempang penghargaan.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Kak Sinta... Selamat ya!", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Terima kasih. Kamu datang.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Tentu saja. Bagaimana mungkin aku tidak datang di hari terpenting Kakak?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Maulana, ada yang ingin aku katakan.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Iya, Kak?", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Setahun ini... adalah tahun terindah dalam hidupku.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Kamu mengajariku bahwa kebahagiaan tidak datang dari prestasi atau popularitas.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Kebahagiaan datang dari hati yang tulus. Dari seseorang yang menerimamu apa adanya.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Kak Sinta...", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Dan kamu, Maulana Rifki... adalah orang itu.", chars: { left: "maulana", right: "sinta" }, emotion: "romantic" },
+      { speaker: "Narasi", text: "Air mata mengalir di pipi keduanya. Angin musim semi meniup kelopak sakura di antara mereka.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Maulana", text: "Kak Sinta... Aku mencintaimu.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Sinta", text: "Aku juga mencintaimu, Maulana.", chars: { left: "maulana", right: "sinta" } },
+      { speaker: "Narasi", text: "Mereka saling memeluk. Sebuah janji tanpa kata. Sebuah cinta yang melampaui jarak dan waktu.", chars: { left: "maulana", right: "sinta" } },
+      { type: "ending" }
+    ];
+    
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('toast-show');
+      setTimeout(() => toast.classList.remove('toast-show'), 2000);
+    }
+    
+    function startNewGame() {
+      gameState = { currentScene: 0, chapter: 1, affection: 0, confidence: 0, choices: [], isTyping: false, typingTimeout: null };
+      document.getElementById('mainMenu').classList.add('menu-hidden');
+      document.getElementById('gameScreen').style.display = 'block';
+      initMusic();
+      playScene();
+    }
+    
+    function saveGame() {
+      const saveData = JSON.stringify(gameState);
+      localStorage.setItem('vn_save_antara', saveData);
+      showToast('💾 Game tersimpan!');
+    }
+    
+    function loadGame() {
+      const saveData = localStorage.getItem('vn_save_antara');
+      if (saveData) {
+        gameState = JSON.parse(saveData);
+        document.getElementById('mainMenu').classList.add('menu-hidden');
+        document.getElementById('gameScreen').style.display = 'block';
+        initMusic();
+        playScene();
+        showToast('📂 Game dimuat!');
+      } else {
+        showToast('❌ Tidak ada data tersimpan!');
+      }
+    }
+    
+    function backToMenu() {
+      document.getElementById('bgMusic').pause();
+      document.getElementById('gameScreen').style.display = 'none';
+      document.getElementById('goodEnding').classList.remove('show');
+      document.getElementById('sadEnding').classList.remove('show');
+      document.getElementById('secretEnding').classList.remove('show');
+      document.getElementById('mainMenu').classList.remove('menu-hidden');
+      hideRain();
+      hideSakura();
+    }
+    
+    function showCredits() {
+      document.getElementById('mainMenu').classList.add('menu-hidden');
+      document.getElementById('creditsScreen').classList.remove('menu-hidden');
+    }
+    
+    function hideCredits() {
+      document.getElementById('creditsScreen').classList.add('menu-hidden');
+      document.getElementById('mainMenu').classList.remove('menu-hidden');
+    }
+    
+    function toggleMusic() {
+      const audio = document.getElementById('bgMusic');
+      const btn = document.getElementById('musicBtn');
+      
+      if (audio.paused) {
+        audio.play().catch(() => showToast('⚠️ Browser blokir autoplay'));
+        btn.textContent = '🔊 Musik';
+        localStorage.setItem('vn_music_enabled', 'true');
+      } else {
+        audio.pause();
+        btn.textContent = '🔇 Musik OFF';
+        localStorage.setItem('vn_music_enabled', 'false');
+      }
+    }
+    
+    function initMusic() {
+      const audio = document.getElementById('bgMusic');
+      const btn = document.getElementById('musicBtn');
+      const isMusicEnabled = localStorage.getItem('vn_music_enabled') !== 'false';
+      
+      if (isMusicEnabled) {
+        audio.play().catch(() => {});
+        btn.textContent = '🔊 Musik';
+      } else {
+        btn.textContent = '🔇 Musik OFF';
+      }
+    }
+    
+    function fadeTransition(callback) {
+      const overlay = document.getElementById('fadeOverlay');
+      overlay.classList.add('fade-active');
+      setTimeout(() => {
+        callback();
+        overlay.classList.remove('fade-active');
+      }, 1000);
+    }
+    
+    function showRain() {
+      const container = document.getElementById('rainContainer');
+      container.style.display = 'block';
+      container.innerHTML = '';
+      for (let i = 0; i < 100; i++) {
+        const drop = document.createElement('div');
+        drop.className = 'rain-drop';
+        drop.style.left = Math.random() * 100 + '%';
+        drop.style.animationDuration = (Math.random() * 0.5 + 0.5) + 's';
+        drop.style.animationDelay = Math.random() * 2 + 's';
+        container.appendChild(drop);
+      }
+    }
+    
+    function hideRain() {
+      document.getElementById('rainContainer').style.display = 'none';
+    }
+    
+    function showStars() {
+      const container = document.getElementById('starsContainer');
+      container.style.display = 'block';
+      container.innerHTML = '';
+      for (let i = 0; i < 50; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 2 + 's';
+        container.appendChild(star);
+      }
+    }
+    
+    function hideStars() {
+      document.getElementById('starsContainer').style.display = 'none';
+    }
+    
+    function showSakura() {
+      const container = document.getElementById('sakuraContainer');
+      container.style.display = 'block';
+      container.innerHTML = '';
+      for (let i = 0; i < 20; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'sakura';
+        petal.style.left = Math.random() * 100 + '%';
+        petal.style.top = '-50px';
+        petal.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        petal.style.animationDelay = Math.random() * 5 + 's';
+        container.appendChild(petal);
+      }
+    }
+    
+    function hideSakura() {
+      document.getElementById('sakuraContainer').style.display = 'none';
+    }
+    
+    function setBackground(bg) {
+      const sceneBg = document.getElementById('sceneBg');
+      sceneBg.className = 'scene-bg bg-' + bg;
+    }
+    
+    function setEmotion(emotion) {
+      const overlay = document.getElementById('emotionOverlay');
+      overlay.className = 'emotion-overlay';
+      if (emotion) {
+        overlay.classList.add('emotion-' + emotion);
+        overlay.style.opacity = '1';
+      } else {
+        overlay.style.opacity = '0';
+      }
+    }
+    
+    function showCharacter(position, character) {
+      const container = document.getElementById(position === 'left' ? 'charLeft' : 'charRight');
+      if (character) {
+        container.style.display = 'flex';
+        const maulana = document.getElementById('maulanaChar');
+        const sinta = document.getElementById('sintaChar');
+        if (position === 'left') {
+          maulana.style.display = character === 'maulana' ? 'block' : 'none';
+        } else {
+          sinta.style.display = character === 'sinta' ? 'block' : 'none';
+        }
+      } else {
+        container.style.display = 'none';
+      }
+    }
+    
+    function setExpression(character, expression) {
+      const charElement = character === 'maulana' ? document.getElementById('maulanaChar') : document.getElementById('sintaChar');
+      charElement.classList.remove('expression-sad', 'expression-happy', 'expression-angry', 'expression-neutral');
+      if (expression) {
+        charElement.classList.add('expression-' + expression);
+      }
+    }
+    
+    function showChapter(chapter, title) {
+      const chapterDiv = document.getElementById('chapterTitle');
+      chapterDiv.querySelector('.chapter-number').textContent = 'CHAPTER ' + chapter;
+      chapterDiv.querySelector('.chapter-name').textContent = title;
+      document.getElementById('dialogBox').style.display = 'none';
+      document.getElementById('charLeft').style.display = 'none';
+      document.getElementById('charRight').style.display = 'none';
+      fadeTransition(() => {
+        chapterDiv.classList.add('show');
+        setTimeout(() => {
+          chapterDiv.classList.remove('show');
+          document.getElementById('dialogBox').style.display = 'block';
+          gameState.currentScene++;
+          playScene();
+        }, 3000);
+      });
+    }
+    
+    function typeText(text, elementId, callback) {
+      const element = document.getElementById(elementId);
+      element.innerHTML = '';
+      gameState.isTyping = true;
+      let i = 0;
+      const speed = 30;
+      function type() {
+        if (i < text.length) {
+          element.innerHTML = text.substring(0, i + 1) + '<span class="typing-cursor"></span>';
+          i++;
+          gameState.typingTimeout = setTimeout(type, speed);
+        } else {
+          element.innerHTML = text;
+          gameState.isTyping = false;
+          if (callback) callback();
+        }
+      }
+      type();
+    }
+    
+    function skipTyping(text, elementId) {
+      clearTimeout(gameState.typingTimeout);
+      document.getElementById(elementId).innerHTML = text;
+      gameState.isTyping = false;
+    }
+    
+    function showChoices(choiceData) {
+      const container = document.getElementById('choicesContainer');
+      container.innerHTML = '';
+      container.style.display = 'flex';
+      document.getElementById('dialogBox').style.display = 'none';
+      choiceData.choices.forEach((choice, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = choice.text;
+        btn.onclick = () => selectChoice(choice, index);
+        container.appendChild(btn);
+      });
+    }
+    
+    function selectChoice(choice, index) {
+      gameState.affection += choice.effect.affection || 0;
+      gameState.confidence += choice.effect.confidence || 0;
+      if (choice.flag) {
+        gameState.choices.push(choice.flag);
+      }
+      document.getElementById('choicesContainer').style.display = 'none';
+      document.getElementById('dialogBox').style.display = 'block';
+      gameState.currentScene++;
+      playScene();
+    }
+    
+    function updateProgress() {
+      const progress = (gameState.currentScene / story.length) * 100;
+      document.getElementById('progressBar').style.width = progress + '%';
+    }
+    
+    function determineEnding() {
+      const hasWait = gameState.choices.includes('wait');
+      const hasFollow = gameState.choices.includes('follow');
+      const hasBreakup = gameState.choices.includes('breakup');
+      if (hasFollow && gameState.affection >= 15) {
+        return 'secret';
+      }
+      if (hasBreakup || gameState.affection < 5) {
+        return 'sad';
+      }
+      return 'good';
+    }
+    
+    function showEnding(type) {
+      fadeTransition(() => {
+        document.getElementById('gameScreen').style.display = 'none';
+        const endingId = type + 'Ending';
+        const endingScreen = document.getElementById(endingId);
+        endingScreen.classList.add('show');
+        if (type === 'good') {
+          showSakura();
+        }
+      });
+    }
+    
+    function playScene() {
+      updateProgress();
+      if (gameState.currentScene >= story.length) {
+        return;
+      }
+      const scene = story[gameState.currentScene];
+      if (scene.type === 'chapter') {
+        showChapter(scene.chapter, scene.title);
+        gameState.chapter = scene.chapter;
+        return;
+      }
+      if (scene.type === 'scene') {
+        fadeTransition(() => {
+          setBackground(scene.bg);
+          if (scene.rain) showRain();
+          else hideRain();
+          if (scene.stars) showStars();
+          else hideStars();
+          if (scene.sakura) showSakura();
+          else hideSakura();
+          setEmotion(scene.emotion);
+          gameState.currentScene++;
+          playScene();
+        });
+        return;
+      }
+      if (scene.type === 'choice') {
+        showChoices(scene);
+        return;
+      }
+      if (scene.type === 'ending') {
+        const endingType = determineEnding();
+        showEnding(endingType);
+        return;
+      }
+      if (scene.chars) {
+        showCharacter('left', scene.chars.left);
+        showCharacter('right', scene.chars.right);
+      }
+      if (scene.expression) {
+        Object.keys(scene.expression).forEach(char => {
+          setExpression(char, scene.expression[char]);
+        });
+      }
+      if (scene.emotion) {
+        setEmotion(scene.emotion);
+      }
+      const speakerElement = document.getElementById('speakerName');
+      speakerElement.textContent = scene.speaker === 'Narasi' ? '' : scene.speaker;
+      typeText(scene.text, 'dialogText');
+    }
+    
+    function advanceDialog() {
+      if (gameState.isTyping) {
+        skipTyping(story[gameState.currentScene].text, 'dialogText');
+        return;
+      }
+      const currentScene = story[gameState.currentScene];
+      if (currentScene && (currentScene.type === 'choice' || currentScene.type === 'ending')) {
+        return;
+      }
+      gameState.currentScene++;
+      playScene();
+    }
+    
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        advanceDialog();
+      }
+    });
+    
+    document.getElementById('dialogBox')?.addEventListener('click', advanceDialog);
+    document.getElementById('sceneBg')?.addEventListener('click', advanceDialog);
+    
+    document.addEventListener('touchend', (e) => {
+      const target = e.target;
+      if (target.closest('#dialogBox') || target.closest('#sceneBg')) {
+        advanceDialog();
+      }
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d0cd018654c229b',t:'MTc3MTU3ODAxOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
